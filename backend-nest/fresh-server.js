@@ -55,11 +55,12 @@ const TABLES = [
 
 const sseClients = new Set();
 
-function broadcastUpdate(resource, action = 'update', id = null) {
+function broadcastUpdate(resource, action = 'update', id = null, data = null) {
   const payload = JSON.stringify({
     resource,
     action,
     id: id !== null && id !== undefined ? String(id) : null,
+    ...(data ? { data } : {}),
     timestamp: new Date().toISOString(),
   });
   const chunk = `data: ${payload}\n\n`;
@@ -687,7 +688,7 @@ async function handleRequest(req, res) {
           stats: { streak: 1, lastLogin: new Date().toISOString() },
         });
       }
-      broadcastUpdate('students', 'create', row.id);
+      broadcastUpdate('students', 'create', row.id, sanitize(row));
       const token = signJwt({ id: norm.sid, role: 'student' });
       return sendJson(res, { success: true, token, studentData: sanitize(row) }, 201);
     }
@@ -1140,7 +1141,7 @@ async function handleRequest(req, res) {
         } else {
           created = insertRow(tbl, { ...body, password: hashed, role: body.role || (tbl === 'students' ? 'student' : 'Faculty') });
         }
-        broadcastUpdate(tbl, 'create', created.id);
+        broadcastUpdate(tbl, 'create', created.id, sanitize(created));
         return sendJson(res, sanitize(created), 201);
       }
       if ((method === 'PUT' || method === 'PATCH') && sub) {
@@ -1273,7 +1274,7 @@ async function handleRequest(req, res) {
         } else {
           row = { ...payload, id: '0' };
         }
-        broadcastUpdate(broadcastName, 'create', row.id);
+        broadcastUpdate(broadcastName, 'create', row.id, sanitize(row));
         return sendJson(res, sanitize(row), 201);
       }
 

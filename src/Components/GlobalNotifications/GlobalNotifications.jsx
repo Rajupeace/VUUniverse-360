@@ -23,6 +23,7 @@ const GlobalNotifications = ({ userRole, userData }) => {
         // -----------------------------
         if (data.resource === 'students' && data.action === 'create') {
             const student = data.data;
+            if (!student) return;
 
             // Admin: Always sees this
             if (userRole === 'admin') {
@@ -62,6 +63,7 @@ const GlobalNotifications = ({ userRole, userData }) => {
         // -----------------------------
         if (data.resource === 'materials' && data.action === 'create') {
             const material = data.data;
+            if (!material) return;
 
             // Admin: Sees upload log
             if (userRole === 'admin') {
@@ -94,6 +96,7 @@ const GlobalNotifications = ({ userRole, userData }) => {
         // -----------------------------
         if (data.resource === 'messages' && (data.action === 'create' || data.action === 'broadcast')) {
             const msg = data.data;
+            if (!msg) return;
             // Filter based on target
             let show = false;
 
