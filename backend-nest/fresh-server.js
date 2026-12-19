@@ -45,20 +45,31 @@ const DEMO_STUDENT_PASSWORD = process.env.DEMO_STUDENT_PASSWORD || 'Student@2026
 const DEMO_FACULTY_PASSWORD = process.env.DEMO_FACULTY_PASSWORD || 'Faculty@2026!';
 
 const DEMO_STUDENTS = [
-  {
-    sid: 'STU001',
-    studentName: 'Demo Student',
-    email: 'student@vignan.ac.in',
-    branch: 'CSE',
-    year: '3',
-    section: 'A',
-    avatar: 'Midnight',
-    role: 'student',
-  },
+  { sid: 'STU001', studentName: 'Demo Student', email: 'student@vignan.ac.in', branch: 'CSE', year: '3', section: 'A', gender: 'Male', phone: '9876543210', admissionMode: 'EAMCET', address: 'Guntur, AP', bio: 'CSE 3rd Year Student', avatar: 'Midnight', role: 'student' },
+  { sid: '23CSE002', studentName: 'Ananya Reddy', email: 'ananya.cse@vignan.ac.in', branch: 'CSE', year: '2', section: 'B', gender: 'Female', phone: '9876543211', admissionMode: 'V-SET', address: 'Vijayawada, AP', bio: 'Full-Stack & AI Enthusiast', avatar: 'Aria', role: 'student' },
+  { sid: '23ECE001', studentName: 'Karthik Sharma', email: 'karthik.ece@vignan.ac.in', branch: 'ECE', year: '3', section: 'A', gender: 'Male', phone: '9876543212', admissionMode: 'EAMCET', address: 'Hyderabad, TS', bio: 'Embedded Systems & VLSI', avatar: 'Leo', role: 'student' },
+  { sid: '24ECE002', studentName: 'Divya Nair', email: 'divya.ece@vignan.ac.in', branch: 'ECE', year: '1', section: 'B', gender: 'Female', phone: '9876543213', admissionMode: 'V-SET', address: 'Visakhapatnam, AP', bio: 'Signal Processing Learner', avatar: 'Sasha', role: 'student' },
+  { sid: '23AIML001', studentName: 'Rohan Verma', email: 'rohan.aiml@vignan.ac.in', branch: 'AIML', year: '3', section: 'A', gender: 'Male', phone: '9876543214', admissionMode: 'JEE_MAINS', address: 'Bengaluru, KA', bio: 'Machine Learning & NLP', avatar: 'Jasper', role: 'student' },
+  { sid: '24AIML002', studentName: 'Sneha Patel', email: 'sneha.aiml@vignan.ac.in', branch: 'AIML', year: '2', section: 'A', gender: 'Female', phone: '9876543215', admissionMode: 'V-SET', address: 'Ahmedabad, GJ', bio: 'Computer Vision Explorer', avatar: 'Aria', role: 'student' },
+  { sid: '22IT001', studentName: 'Arjun Rao', email: 'arjun.it@vignan.ac.in', branch: 'IT', year: '4', section: 'A', gender: 'Male', phone: '9876543216', admissionMode: 'EAMCET', address: 'Warangal, TS', bio: 'Cloud & DevOps Developer', avatar: 'Leo', role: 'student' },
+  { sid: '23IT002', studentName: 'Priya Menon', email: 'priya.it@vignan.ac.in', branch: 'IT', year: '2', section: 'B', gender: 'Female', phone: '9876543217', admissionMode: 'ECET', address: 'Kochi, KL', bio: 'Web & Cybersecurity Enthusiast', avatar: 'Sasha', role: 'student' },
+  { sid: '22EEE001', studentName: 'Vikram Singh', email: 'vikram.eee@vignan.ac.in', branch: 'EEE', year: '4', section: 'A', gender: 'Male', phone: '9876543218', admissionMode: 'EAMCET', address: 'Jaipur, RJ', bio: 'Power Systems & EV Tech', avatar: 'Jasper', role: 'student' },
+  { sid: '24EEE002', studentName: 'Lakshmi Devi', email: 'lakshmi.eee@vignan.ac.in', branch: 'EEE', year: '1', section: 'A', gender: 'Female', phone: '9876543219', admissionMode: 'V-SET', address: 'Tirupati, AP', bio: 'Control Systems & Automation', avatar: 'Aria', role: 'student' },
+  { sid: '22MECH001', studentName: 'Siddharth Kulkarni', email: 'siddharth.mech@vignan.ac.in', branch: 'MECH', year: '4', section: 'A', gender: 'Male', phone: '9876543220', admissionMode: 'ECET', address: 'Pune, MH', bio: 'CAD/CAM & Robotics', avatar: 'Leo', role: 'student' },
+  { sid: '23MECH002', studentName: 'Meera Joshi', email: 'meera.mech@vignan.ac.in', branch: 'MECH', year: '2', section: 'B', gender: 'Female', phone: '9876543221', admissionMode: 'EAMCET', address: 'Nagpur, MH', bio: 'Thermal & Aerospace Design', avatar: 'Sasha', role: 'student' },
+  { sid: '23CIVIL001', studentName: 'Nikhil Kumar', email: 'nikhil.civil@vignan.ac.in', branch: 'CIVIL', year: '3', section: 'A', gender: 'Male', phone: '9876543222', admissionMode: 'EAMCET', address: 'Patna, BR', bio: 'Structural Engineering', avatar: 'Midnight', role: 'student' },
+  { sid: '24CIVIL002', studentName: 'Kavya Iyer', email: 'kavya.civil@vignan.ac.in', branch: 'CIVIL', year: '1', section: 'B', gender: 'Female', phone: '9876543223', admissionMode: 'V-SET', address: 'Chennai, TN', bio: 'Sustainable Urban Planning', avatar: 'Aria', role: 'student' },
 ];
 
 const DEMO_FACULTY_AND_MANAGERS = [
-  { facultyId: 'FAC001', facultyName: 'Demo Faculty', email: 'faculty@vignan.ac.in', department: 'CSE', branch: 'CSE', designation: 'Professor', role: 'Faculty' },
+  { facultyId: 'FAC001', facultyName: 'Demo Faculty', email: 'faculty@vignan.ac.in', department: 'CSE', branch: 'CSE', designation: 'Professor', role: 'Faculty', assignments: [{ year: '3', section: 'A', branch: 'CSE', subject: 'Database Management Systems' }] },
+  { facultyId: 'FAC_CSE', facultyName: 'Dr. Ramesh Babu', email: 'ramesh.cse@vignan.ac.in', department: 'CSE', branch: 'CSE', designation: 'HOD & Professor', role: 'Faculty', assignments: [{ year: '3', section: 'A', branch: 'CSE', subject: 'Operating Systems' }, { year: '2', section: 'B', branch: 'CSE', subject: 'Data Structures' }] },
+  { facultyId: 'FAC_ECE', facultyName: 'Dr. Suresh Kumar', email: 'suresh.ece@vignan.ac.in', department: 'ECE', branch: 'ECE', designation: 'HOD & Professor', role: 'Faculty', assignments: [{ year: '3', section: 'A', branch: 'ECE', subject: 'VLSI Design' }] },
+  { facultyId: 'FAC_AIML', facultyName: 'Dr. Padma Latha', email: 'padma.aiml@vignan.ac.in', department: 'AIML', branch: 'AIML', designation: 'Associate Professor', role: 'Faculty', assignments: [{ year: '3', section: 'A', branch: 'AIML', subject: 'Machine Learning' }] },
+  { facultyId: 'FAC_IT', facultyName: 'Prof. Kiran Mai', email: 'kiran.it@vignan.ac.in', department: 'IT', branch: 'IT', designation: 'Associate Professor', role: 'Faculty', assignments: [{ year: '4', section: 'A', branch: 'IT', subject: 'Cloud Computing' }] },
+  { facultyId: 'FAC_EEE', facultyName: 'Dr. Venkatesh Rao', email: 'venkatesh.eee@vignan.ac.in', department: 'EEE', branch: 'EEE', designation: 'Professor', role: 'Faculty', assignments: [{ year: '4', section: 'A', branch: 'EEE', subject: 'Power Electronics' }] },
+  { facultyId: 'FAC_MECH', facultyName: 'Dr. Prasad Murthy', email: 'prasad.mech@vignan.ac.in', department: 'MECH', branch: 'MECH', designation: 'Professor', role: 'Faculty', assignments: [{ year: '4', section: 'A', branch: 'MECH', subject: 'Thermodynamics' }] },
+  { facultyId: 'FAC_CIVIL', facultyName: 'Dr. Madhavi Devi', email: 'madhavi.civil@vignan.ac.in', department: 'CIVIL', branch: 'CIVIL', designation: 'Professor', role: 'Faculty', assignments: [{ year: '3', section: 'A', branch: 'CIVIL', subject: 'Structural Analysis' }] },
   { facultyId: 'ATT001', facultyName: 'Attendance Manager', email: 'attendance@vignan.ac.in', department: 'Administration', branch: 'CSE', designation: 'Manager', role: 'Attendance Manager' },
   { facultyId: 'SCH001', facultyName: 'Schedule Manager', email: 'schedule@vignan.ac.in', department: 'Academics', branch: 'CSE', designation: 'Manager', role: 'Schedule Manager' },
   { facultyId: 'ACH001', facultyName: 'Achievement Manager', email: 'achievement@vignan.ac.in', department: 'Student Affairs', branch: 'CSE', designation: 'Manager', role: 'Achievement Manager', isAchievementManager: true },
@@ -70,6 +81,47 @@ const DEMO_FACULTY_AND_MANAGERS = [
   { facultyId: 'TRN001', facultyName: 'Transport Manager', email: 'transport@vignan.ac.in', department: 'Transport', branch: 'CSE', designation: 'Manager', role: 'Transport Manager' },
   { facultyId: 'PLC001', facultyName: 'Placement Manager', email: 'placement@vignan.ac.in', department: 'Placements', branch: 'CSE', designation: 'Manager', role: 'Placement Manager' },
   { facultyId: 'RES001', facultyName: 'Research Manager', email: 'research@vignan.ac.in', department: 'Research', branch: 'CSE', designation: 'Manager', role: 'Research Manager' },
+];
+
+const DEMO_COURSES = [
+  { code: 'CS301', name: 'Database Management Systems', branch: 'CSE', year: '3', semester: '5', section: 'All', credits: 4, type: 'Core' },
+  { code: 'CS302', name: 'Operating Systems', branch: 'CSE', year: '3', semester: '5', section: 'All', credits: 4, type: 'Core' },
+  { code: 'CS201', name: 'Data Structures & Algorithms', branch: 'CSE', year: '2', semester: '3', section: 'All', credits: 4, type: 'Core' },
+  { code: 'EC301', name: 'VLSI Design', branch: 'ECE', year: '3', semester: '5', section: 'All', credits: 4, type: 'Core' },
+  { code: 'EC201', name: 'Signals & Systems', branch: 'ECE', year: '2', semester: '3', section: 'All', credits: 3, type: 'Core' },
+  { code: 'EC101', name: 'Basic Electronics', branch: 'ECE', year: '1', semester: '1', section: 'All', credits: 3, type: 'Core' },
+  { code: 'AI301', name: 'Machine Learning', branch: 'AIML', year: '3', semester: '5', section: 'All', credits: 4, type: 'Core' },
+  { code: 'AI201', name: 'Python for Data Science', branch: 'AIML', year: '2', semester: '3', section: 'All', credits: 3, type: 'Core' },
+  { code: 'AI302', name: 'Natural Language Processing', branch: 'AIML', year: '3', semester: '6', section: 'All', credits: 3, type: 'Elective' },
+  { code: 'IT401', name: 'Cloud Computing', branch: 'IT', year: '4', semester: '7', section: 'All', credits: 4, type: 'Core' },
+  { code: 'IT201', name: 'Web Technologies', branch: 'IT', year: '2', semester: '3', section: 'All', credits: 3, type: 'Core' },
+  { code: 'IT301', name: 'Cyber Security', branch: 'IT', year: '3', semester: '5', section: 'All', credits: 3, type: 'Elective' },
+  { code: 'EE401', name: 'Power Electronics', branch: 'EEE', year: '4', semester: '7', section: 'All', credits: 4, type: 'Core' },
+  { code: 'EE201', name: 'Electrical Circuits', branch: 'EEE', year: '2', semester: '3', section: 'All', credits: 4, type: 'Core' },
+  { code: 'EE101', name: 'Control Systems Basics', branch: 'EEE', year: '1', semester: '2', section: 'All', credits: 3, type: 'Core' },
+  { code: 'ME401', name: 'Thermodynamics', branch: 'MECH', year: '4', semester: '7', section: 'All', credits: 4, type: 'Core' },
+  { code: 'ME201', name: 'Engineering Mechanics', branch: 'MECH', year: '2', semester: '3', section: 'All', credits: 3, type: 'Core' },
+  { code: 'ME301', name: 'CAD/CAM Design', branch: 'MECH', year: '3', semester: '5', section: 'All', credits: 3, type: 'Lab' },
+  { code: 'CE301', name: 'Structural Analysis', branch: 'CIVIL', year: '3', semester: '5', section: 'All', credits: 4, type: 'Core' },
+  { code: 'CE201', name: 'Surveying & Geomatics', branch: 'CIVIL', year: '2', semester: '3', section: 'All', credits: 3, type: 'Core' },
+  { code: 'CE101', name: 'Environmental Engineering', branch: 'CIVIL', year: '1', semester: '2', section: 'All', credits: 3, type: 'Core' },
+];
+
+const DEMO_EVENTS = [
+  { title: 'Vu UniVerse360 Tech Symposium 2026', description: 'Annual inter-department hackathon, paper presentations, and robotics expo.', date: '2026-12-28', time: '09:30 AM', venue: 'Main Auditorium', category: 'Technical', organizer: 'CSE & AIML Dept', status: 'upcoming' },
+  { title: 'Campus Placement Drive — Product Engineering', description: 'Pre-placement talk and online assessment for final-year students.', date: '2027-01-08', time: '10:00 AM', venue: 'Placement Cell Block B', category: 'Placement', organizer: 'Placement Manager', status: 'upcoming' },
+  { title: 'Annual Cultural & Sports Fest', description: 'Music, dance, athletics, and department championship trophy.', date: '2027-01-20', time: '04:00 PM', venue: 'Open Air Theatre', category: 'Cultural', organizer: 'Events Manager', status: 'upcoming' },
+];
+
+const DEMO_MESSAGES = [
+  { sender: 'System Administrator', senderRole: 'admin', target: 'all', type: 'announcement', subject: 'Welcome to Vu UniVerse360', message: 'All 7 engineering departments (CSE, ECE, AIML, IT, EEE, MECH, CIVIL) are live on the fresh database.' },
+  { sender: 'Placement Manager', senderRole: 'faculty', target: 'students', type: 'announcement', subject: 'Placement Registration Open', message: 'Final-year students across all branches can now register for the January placement drive.' },
+];
+
+const DEMO_TODOS = [
+  { text: 'Verify faculty assignments for all 7 departments', target: 'all', dueDate: '2026-12-24', completed: false },
+  { text: 'Publish Semester 5 examination timetable', target: 'students', dueDate: '2026-12-26', completed: false },
+  { text: 'Review pending fee receipts and scholarships', target: 'admin', dueDate: '2026-12-30', completed: false },
 ];
 
 const TABLES = [
@@ -243,10 +295,82 @@ function ensureLocalSeed() {
           id: store._seq.faculty,
           _id: String(store._seq.faculty),
           password: hashPassword(DEMO_FACULTY_PASSWORD),
-          assignments: [],
+          assignments: f.assignments || [],
           createdAt: now,
           updatedAt: now,
         });
+        changed = true;
+      }
+    }
+
+    for (const c of DEMO_COURSES) {
+      if (!store.courses.some((x) => x.code === c.code || x.courseCode === c.code)) {
+        store._seq.courses = (store._seq.courses || 0) + 1;
+        const now = new Date().toISOString();
+        store.courses.push({
+          ...c,
+          courseName: c.name,
+          courseCode: c.code,
+          id: store._seq.courses,
+          _id: String(store._seq.courses),
+          modules: [],
+          students: [],
+          createdAt: now,
+          updatedAt: now,
+        });
+        changed = true;
+      }
+    }
+
+    for (let i = 0; i < DEMO_STUDENTS.length; i++) {
+      const s = DEMO_STUDENTS[i];
+      if (!store.fees.some((x) => x.studentId === s.sid || x.sid === s.sid)) {
+        store._seq.fees = (store._seq.fees || 0) + 1;
+        const now = new Date().toISOString();
+        const paid = i % 3 === 0 ? 120000 : (i % 3 === 1 ? 80000 : 40000);
+        store.fees.push({
+          id: store._seq.fees,
+          _id: String(store._seq.fees),
+          studentId: s.sid,
+          sid: s.sid,
+          studentName: s.studentName,
+          branch: s.branch,
+          year: s.year,
+          amount: 120000,
+          paidAmount: paid,
+          feeType: 'Tuition',
+          semester: String(Number(s.year) * 2 - 1),
+          status: paid >= 120000 ? 'paid' : 'partial',
+          createdAt: now,
+          updatedAt: now,
+        });
+        changed = true;
+      }
+    }
+
+    if (store.events.length === 0) {
+      for (const e of DEMO_EVENTS) {
+        store._seq.events = (store._seq.events || 0) + 1;
+        const now = new Date().toISOString();
+        store.events.push({ ...e, id: store._seq.events, _id: String(store._seq.events), createdAt: now, updatedAt: now });
+        changed = true;
+      }
+    }
+
+    if (store.messages.length === 0) {
+      for (const m of DEMO_MESSAGES) {
+        store._seq.messages = (store._seq.messages || 0) + 1;
+        const now = new Date().toISOString();
+        store.messages.push({ ...m, date: now, id: store._seq.messages, _id: String(store._seq.messages), createdAt: now, updatedAt: now });
+        changed = true;
+      }
+    }
+
+    if (store.todos.length === 0) {
+      for (const t of DEMO_TODOS) {
+        store._seq.todos = (store._seq.todos || 0) + 1;
+        const now = new Date().toISOString();
+        store.todos.push({ ...t, title: t.text, id: store._seq.todos, _id: String(store._seq.todos), createdAt: now, updatedAt: now });
         changed = true;
       }
     }
@@ -254,7 +378,7 @@ function ensureLocalSeed() {
 
   if (changed) {
     saveStore();
-    console.log(`[DB] Seeded dashboard accounts (admins=${store.admins.length}, students=${store.students.length}, faculty/managers=${store.faculty.length})`);
+    console.log(`[DB] Seeded campus data (admins=${store.admins.length}, students=${store.students.length}, faculty/managers=${store.faculty.length}, courses=${store.courses.length}, fees=${store.fees.length})`);
   }
 }
 
