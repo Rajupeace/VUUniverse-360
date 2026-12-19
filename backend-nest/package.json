@@ -6,8 +6,8 @@
   "private": true,
   "license": "ISC",
   "scripts": {
-    "build": "npx nest build",
-    "render-build": "npm install --legacy-peer-deps && npx nest build",
+    "build": "node build-fresh.js",
+    "render-build": "npm install --legacy-peer-deps && node build-fresh.js",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",

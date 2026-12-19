@@ -61,3 +61,4 @@ temp/
 php-api/storage/*.sqlite
 php-api/storage/*.sqlite-*
 php-api/.env
+backend-nest/storage/
