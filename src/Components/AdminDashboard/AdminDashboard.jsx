@@ -1315,7 +1315,7 @@ export default function AdminDashboard({ setIsAuthenticated, setIsAdmin, setStud
   const getFileUrl = (url) => {
     if (!url) return '#';
     if (url.startsWith('http') || url.startsWith('https') || url.startsWith('blob:')) return url;
-    return `${process.env.REACT_APP_API_URL || 'http://localhost:5001'}${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE.replace(/\/$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   return (

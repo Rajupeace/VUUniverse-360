@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import './ReportGenerator.css';
 import { FaFilePdf, FaFileExcel, FaCalendarAlt, FaDownload, FaSpinner } from 'react-icons/fa';
+import { API_BASE } from '../../utils/apiClient';
 
 const ReportGenerator = ({ onClose }) => {
     const [startDate, setStartDate] = useState(getDefaultStartDate());
@@ -48,7 +49,7 @@ const ReportGenerator = ({ onClose }) => {
             setSuccessMessage('');
 
             const endpoint = format === 'pdf' ? 'pdf' : 'excel';
-            const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5001'}/api/reports/${endpoint}?startDate=${startDate}&endDate=${endDate}`, {
+            const response = await fetch(`${API_BASE.replace(/\/$/, '')}/api/reports/${endpoint}?startDate=${startDate}&endDate=${endDate}`, {
                 method: 'GET',
                 headers: {
                     ...(window.localStorage && window.localStorage.getItem('adminToken') ? { 'Authorization': `Bearer ${window.localStorage.getItem('adminToken')}` } : {})

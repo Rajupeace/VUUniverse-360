@@ -566,6 +566,85 @@ try {
         sendJson(array_map(fn($r) => withIdAliases($r), $rows));
     }
 
+    if ($method === 'GET' && $route === 'admin/student-distribution') {
+        requireStaff($config);
+        $rows = $pdo->query('SELECT * FROM students ORDER BY year ASC, section ASC, branch ASC, sid ASC')->fetchAll();
+        $grouped = [];
+        foreach ($rows as $row) {
+            $s = withIdAliases($row, ['stats', 'roadmapProgress']);
+            $y = (string) ($s['year'] ?? '0');
+            $sec = (string) ($s['section'] ?? 'A');
+            $br = (string) ($s['branch'] ?? 'GEN');
+            $grouped[$y][$sec][$br][] = $s;
+        }
+        $distribution = [];
+        foreach ($grouped as $y => $sections) {
+            $secList = [];
+            $yearTotal = 0;
+            foreach ($sections as $sec => $branches) {
+                $brList = [];
+                $secTotal = 0;
+                foreach ($branches as $br => $students) {
+                    $cnt = count($students);
+                    $secTotal += $cnt;
+                    $brList[] = ['branch' => $br, 'count' => $cnt, 'students' => $students];
+                }
+                $yearTotal += $secTotal;
+                $secList[] = ['section' => $sec, 'count' => $secTotal, 'branches' => $brList];
+            }
+            $distribution[] = ['_id' => $y, 'total' => $yearTotal, 'sections' => $secList];
+        }
+        sendJson(['success' => true, 'distribution' => $distribution, 'totalStudents' => count($rows)]);
+    }
+
+    if ($method === 'POST' && $route === 'admin/bulk-delete-students') {
+        requireAdmin($config);
+        $body = getJsonBody();
+        $ids = is_array($body['studentIds'] ?? null) ? $body['studentIds'] : [];
+        if (empty($ids)) {
+            sendError(400, 'studentIds array is required');
+        }
+        $deleted = 0;
+        $del = $pdo->prepare('DELETE FROM students WHERE sid = :sid OR id = :id');
+        foreach ($ids as $sid) {
+            $del->execute([':sid' => (string) $sid, ':id' => (string) $sid]);
+            $deleted += $del->rowCount();
+        }
+        sendJson(['success' => true, 'deleted' => $deleted]);
+    }
+
+    if ($method === 'GET' && str_starts_with($route, 'reports/')) {
+        requireStaff($config);
+        $type = $segments[1] ?? 'summary';
+        if ($type === 'summary') {
+            $totalStudents = (int) $pdo->query('SELECT COUNT(*) FROM students')->fetchColumn();
+            $att = $pdo->query("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) AS present FROM attendance")->fetch() ?: ['total' => 0, 'present' => 0];
+            $t = (int) $att['total'];
+            $p = (int) $att['present'];
+            sendJson([
+                'success'           => true,
+                'totalStudents'     => $totalStudents,
+                'totalClasses'      => $t,
+                'totalPresent'      => $p,
+                'attendanceRate'    => $t > 0 ? round(($p / $t) * 100, 1) : 0,
+                'driver'            => $config['db']['driver'],
+            ]);
+        }
+        if ($type === 'excel') {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="attendance-report.csv"');
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Date', 'Student ID', 'Student Name', 'Subject', 'Branch', 'Year', 'Section', 'Status']);
+            $rows = $pdo->query('SELECT date, studentId, studentName, subject, branch, year, section, status FROM attendance ORDER BY date DESC LIMIT 1000')->fetchAll();
+            foreach ($rows as $r) {
+                fputcsv($out, array_values($r));
+            }
+            fclose($out);
+            exit;
+        }
+        sendError(501, 'PDF export requires a PDF library; use CSV/Excel export instead.');
+    }
+
     // Students Resource
     if (($segments[0] ?? '') === 'students') {
         $sub = $segments[1] ?? null;
@@ -730,6 +809,18 @@ try {
             $r = $pdo->prepare('SELECT * FROM students WHERE id = :id');
             $r->execute([':id' => $id]);
             sendJson(withIdAliases($r->fetch() ?: ['id' => $id], ['stats']), 201);
+        }
+        if ($method === 'PUT' && $sub === 'admission-details' && isset($segments[2])) {
+            $user = requireAuth($config);
+            $sid = $segments[2];
+            if (strtolower((string) $user['role']) === 'student' && $user['id'] !== $sid) {
+                sendError(403, 'Cannot update another student admission details');
+            }
+            $body = getJsonBody();
+            $mode = trim((string) ($body['admissionType'] ?? $body['admissionMode'] ?? ''));
+            $stmt = $pdo->prepare('UPDATE students SET admissionMode = :mode WHERE sid = :sid');
+            $stmt->execute([':mode' => $mode !== '' ? $mode : 'V-SAT', ':sid' => $sid]);
+            sendJson(['success' => true, 'message' => 'Admission details updated successfully']);
         }
         if ($method === 'PUT' && $sub === 'profile' && isset($segments[2])) {
             $user = requireAuth($config);

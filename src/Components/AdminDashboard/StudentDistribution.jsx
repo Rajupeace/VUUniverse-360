@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaChevronDown, FaChevronRight, FaUserGraduate, FaUsers, FaLayerGroup, FaCodeBranch, FaTimes, FaSearch, FaDownload, FaTrash, FaChevronLeft, FaEdit, FaSave } from 'react-icons/fa';
 import sseClient from '../../utils/sseClient';
+import { apiGet, apiPost, apiPut } from '../../utils/apiClient';
 import './StudentDistribution.css';
 
 const StudentDistribution = () => {
@@ -33,12 +33,9 @@ const StudentDistribution = () => {
 
     const fetchDistribution = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const response = await axios.get('http://localhost:5001/api/admin/student-distribution', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const data = await apiGet('/api/admin/student-distribution');
             // Robust sorting for years (handles "1", "Year 1", etc.)
-            const sortedData = (response.data.distribution || []).sort((a, b) => {
+            const sortedData = (data.distribution || []).sort((a, b) => {
                 const yearA = parseInt(a._id) || 0;
                 const yearB = parseInt(b._id) || 0;
                 return yearA - yearB || String(a._id).localeCompare(String(b._id));
@@ -154,11 +151,7 @@ const StudentDistribution = () => {
         if (!window.confirm(`Are you sure you want to delete ${selectedIds.length} students? This action cannot be undone.`)) return;
 
         try {
-            const token = localStorage.getItem('token');
-            await axios.post('http://localhost:5001/api/admin/bulk-delete-students',
-                { studentIds: selectedIds },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            await apiPost('/api/admin/bulk-delete-students', { studentIds: selectedIds });
 
             // Update local state to remove deleted students
             const updatedStudents = selectedBranch.students.filter(s => !selectedIds.includes(s.sid));
@@ -178,12 +171,7 @@ const StudentDistribution = () => {
         if (!editingStudent) return;
 
         try {
-            const token = localStorage.getItem('token');
-            // Assuming standard update endpoint exists
-            await axios.put(`http://localhost:5001/api/students/${editingStudent.sid}`,
-                editingStudent,
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            await apiPut(`/api/students/${editingStudent.sid}`, editingStudent);
 
             // Update local state
             const updatedStudents = selectedBranch.students.map(s =>

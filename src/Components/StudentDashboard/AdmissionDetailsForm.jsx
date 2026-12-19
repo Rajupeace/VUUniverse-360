@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { motion } from 'framer-motion';
+import { apiPut } from '../../utils/apiClient';
 
 const AdmissionDetailsForm = ({ studentData }) => {
     const [formData, setFormData] = useState({
@@ -33,18 +33,12 @@ const AdmissionDetailsForm = ({ studentData }) => {
         setMessage(null);
 
         try {
-            const token = localStorage.getItem('studentToken');
             const sid = studentData?.sid;
-            
-            await axios.put(
-                `${process.env.REACT_APP_API_URL || 'http://localhost:5001'}/api/students/admission-details/${sid}`,
-                formData,
-                { headers: { 'x-student-token': token } }
-            );
+            await apiPut(`/api/students/admission-details/${sid}`, formData);
 
             setMessage({ type: 'success', text: 'Admission details updated successfully!' });
         } catch (error) {
-            setMessage({ type: 'error', text: error.response?.data?.error || 'Failed to update details' });
+            setMessage({ type: 'error', text: error.message || 'Failed to update details' });
         } finally {
             setLoading(false);
         }
@@ -55,11 +49,10 @@ const AdmissionDetailsForm = ({ studentData }) => {
             <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
                 🎓 Admission Details
             </h3>
-            
+
             {message && (
-                <div className={`p-3 mb-4 rounded-lg text-sm font-medium ${
-                    message.type === 'success' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
-                }`}>
+                <div className={`p-3 mb-4 rounded-lg text-sm font-medium ${message.type === 'success' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
+                    }`}>
                     {message.text}
                 </div>
             )}
@@ -134,9 +127,8 @@ const AdmissionDetailsForm = ({ studentData }) => {
                         whileTap={{ scale: 0.98 }}
                         type="submit"
                         disabled={loading}
-                        className={`px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-lg shadow-indigo-200 transition-all ${
-                            loading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-indigo-700'
-                        }`}
+                        className={`px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-lg shadow-indigo-200 transition-all ${loading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-indigo-700'
+                            }`}
                     >
                         {loading ? 'Saving...' : 'Save Admission Details'}
                     </motion.button>
