@@ -192,14 +192,8 @@ export default function AdminDashboard({ setIsAuthenticated, setIsAdmin, setStud
         console.log('   • Messages:', msg.length);
         console.log('   • Todos:', t.length);
 
-        setStudents(s.length > 0 ? s : [
-          { sid: 'VU-S-101', studentName: 'Demo Student Alpha', branch: 'CSE', year: '3', section: 'A' },
-          { sid: 'VU-S-102', studentName: 'Demo Student Beta', branch: 'ECE', year: '2', section: 'B' }
-        ]);
-        setFaculty(facultyWithAssignments.length > 0 ? facultyWithAssignments : [
-          { facultyId: 'VU-F-001', name: 'Dr. John Doe (Demo)', department: 'CSE' },
-          { facultyId: 'VU-F-002', name: 'Prof. Jane Smith (Demo)', department: 'ECE' }
-        ]);
+        setStudents(s);
+        setFaculty(facultyWithAssignments);
         setCourses(c);
         setMaterials(m);
         setMessages(msg.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)));
@@ -306,7 +300,11 @@ export default function AdminDashboard({ setIsAuthenticated, setIsAdmin, setStud
 
   // SSE: subscribe to server push updates and refresh relevant data immediately
   useEffect(() => {
-    const triggers = ['messages', 'tasks', 'announcements', 'marks', 'attendance', 'students', 'faculty', 'courses', 'fees'];
+    const triggers = [
+      'messages', 'tasks', 'todos', 'announcements', 'marks', 'attendance',
+      'students', 'faculty', 'courses', 'materials', 'fees', 'events',
+      'exams', 'achievements', 'admissions', 'hostel', 'library', 'transport', 'placements'
+    ];
     let refreshTimeout;
     const unsub = sseClient.onUpdate((ev) => {
       try {
@@ -319,7 +317,7 @@ export default function AdminDashboard({ setIsAuthenticated, setIsAdmin, setStud
           refreshTimeout = setTimeout(() => {
             console.log(`🔄 Admin SSE Sync [${r}]: Performing full data synchronization...`);
             loadData(true);
-          }, 500); // 500ms debounce to batch multiple updates
+          }, 250); // Fast 250ms debounce to batch multiple updates
         }
       } catch (e) {
         console.error('SSE event error', e);
@@ -329,7 +327,7 @@ export default function AdminDashboard({ setIsAuthenticated, setIsAdmin, setStud
       if (refreshTimeout) clearTimeout(refreshTimeout);
       unsub();
     };
-  }, []);
+  }, [loadData]);
 
   const handleLogout = () => {
     if (onLogout) {
