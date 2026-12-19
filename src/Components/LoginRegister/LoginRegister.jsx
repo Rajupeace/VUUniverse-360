@@ -103,6 +103,7 @@ const LoginRegister = ({
             branch: 'CSE'
         });
         setError('');
+        setShowPassword(false);
         setOtpStep(false);
         setOtp('');
         setNewPassword('');
@@ -375,8 +376,8 @@ const LoginRegister = ({
                                 {loading ? 'Authorizing...' : 'Authorize Access'}
                             </button>
                             <div className="form-links">
-                                {roleName === 'student' && <span onClick={() => setFormToShow('register')}>Create Account</span>}
-                                <span onClick={() => setFormToShow('forgotPassword')}>Forgot Password?</span>
+                                {roleName === 'student' && <span onClick={() => { resetForm(); setFormToShow('register'); }}>Create Account</span>}
+                                <span onClick={() => { resetForm(); setFormToShow('forgotPassword'); }}>Forgot Password?</span>
                             </div>
                         </form>
                     </div>
@@ -447,7 +448,7 @@ const LoginRegister = ({
                             </div>
                             <div className="input-group">
                                 <FaLock className="input-icon" />
-                                <input type="password" name="password" placeholder="Create Password" value={formData.password} onChange={handleInputChange} required />
+                                <input type="password" name="password" placeholder="Create Password" value={formData.password} onChange={handleInputChange} autoComplete="new-password" required />
                             </div>
                             <button type="submit" className="btn-primary-glow" disabled={loading}>
                                 {loading ? 'Creating Account...' : 'Register Account'}

@@ -1,15 +1,16 @@
 const getDiscoveryUrl = () => {
-    // Priority 1: Explicit environment variable (supports custom PHP/MySQL API URL in production & dev)
-    if (process.env.REACT_APP_API_URL) {
-        return process.env.REACT_APP_API_URL;
+    const envUrl = (process.env.REACT_APP_API_URL || '').trim();
+    const hostname = typeof window !== 'undefined' && window.location ? window.location.hostname : '';
+    const isLocalHost = !hostname || hostname === 'localhost' || hostname === '127.0.0.1';
+    const envPointsToLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(envUrl);
+
+    // Use REACT_APP_API_URL if provided, EXCEPT ignore a stray localhost URL on a live deployed domain
+    if (envUrl && (isLocalHost || !envPointsToLocal)) {
+        return envUrl;
     }
 
-    if (typeof window !== 'undefined' && window.location) {
-        const { hostname } = window.location;
-        // Fallback for deployed site when REACT_APP_API_URL is not provided
-        if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1' && hostname !== '') {
-            return 'https://vu-universe-backend.onrender.com';
-        }
+    if (!isLocalHost) {
+        return 'https://vu-universe-backend.onrender.com';
     }
 
     return 'http://localhost:5001';
