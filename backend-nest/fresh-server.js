@@ -40,6 +40,38 @@ const SEED_ADMIN = {
   name: (process.env.ADMIN_NAME || 'System Administrator').trim(),
 };
 
+const ENABLE_DEMO_ACCOUNTS = String(process.env.ENABLE_DEMO_ACCOUNTS || 'true').toLowerCase() !== 'false';
+const DEMO_STUDENT_PASSWORD = process.env.DEMO_STUDENT_PASSWORD || 'Student@2026!';
+const DEMO_FACULTY_PASSWORD = process.env.DEMO_FACULTY_PASSWORD || 'Faculty@2026!';
+
+const DEMO_STUDENTS = [
+  {
+    sid: 'STU001',
+    studentName: 'Demo Student',
+    email: 'student@vignan.ac.in',
+    branch: 'CSE',
+    year: '3',
+    section: 'A',
+    avatar: 'Midnight',
+    role: 'student',
+  },
+];
+
+const DEMO_FACULTY_AND_MANAGERS = [
+  { facultyId: 'FAC001', facultyName: 'Demo Faculty', email: 'faculty@vignan.ac.in', department: 'CSE', branch: 'CSE', designation: 'Professor', role: 'Faculty' },
+  { facultyId: 'ATT001', facultyName: 'Attendance Manager', email: 'attendance@vignan.ac.in', department: 'Administration', branch: 'CSE', designation: 'Manager', role: 'Attendance Manager' },
+  { facultyId: 'SCH001', facultyName: 'Schedule Manager', email: 'schedule@vignan.ac.in', department: 'Academics', branch: 'CSE', designation: 'Manager', role: 'Schedule Manager' },
+  { facultyId: 'ACH001', facultyName: 'Achievement Manager', email: 'achievement@vignan.ac.in', department: 'Student Affairs', branch: 'CSE', designation: 'Manager', role: 'Achievement Manager', isAchievementManager: true },
+  { facultyId: 'ADM001', facultyName: 'Admissions Manager', email: 'admissions@vignan.ac.in', department: 'Admissions', branch: 'CSE', designation: 'Manager', role: 'Admissions Manager' },
+  { facultyId: 'EVT001', facultyName: 'Events Manager', email: 'events@vignan.ac.in', department: 'Events', branch: 'CSE', designation: 'Manager', role: 'Events Manager' },
+  { facultyId: 'FIN001', facultyName: 'Finance Manager', email: 'finance@vignan.ac.in', department: 'Finance', branch: 'CSE', designation: 'Manager', role: 'Finance Manager' },
+  { facultyId: 'HOS001', facultyName: 'Hostel Manager', email: 'hostel@vignan.ac.in', department: 'Hostel', branch: 'CSE', designation: 'Manager', role: 'Hostel Manager' },
+  { facultyId: 'LIB001', facultyName: 'Library Manager', email: 'library@vignan.ac.in', department: 'Library', branch: 'CSE', designation: 'Manager', role: 'Library Manager' },
+  { facultyId: 'TRN001', facultyName: 'Transport Manager', email: 'transport@vignan.ac.in', department: 'Transport', branch: 'CSE', designation: 'Manager', role: 'Transport Manager' },
+  { facultyId: 'PLC001', facultyName: 'Placement Manager', email: 'placement@vignan.ac.in', department: 'Placements', branch: 'CSE', designation: 'Manager', role: 'Placement Manager' },
+  { facultyId: 'RES001', facultyName: 'Research Manager', email: 'research@vignan.ac.in', department: 'Research', branch: 'CSE', designation: 'Manager', role: 'Research Manager' },
+];
+
 const TABLES = [
   'admins', 'students', 'faculty', 'courses', 'enrollments', 'attendance',
   'marks', 'materials', 'messages', 'password_resets', 'todos', 'events',
@@ -162,6 +194,7 @@ function saveStore() {
 }
 
 function ensureLocalSeed() {
+  let changed = false;
   if (store.admins.length === 0) {
     store._seq.admins = (store._seq.admins || 0) + 1;
     const now = new Date().toISOString();
@@ -177,8 +210,81 @@ function ensureLocalSeed() {
       createdAt: now,
       updatedAt: now,
     });
-    saveStore();
+    changed = true;
     console.log(`[DB] Fresh database initialized. Seeded admin account: ${SEED_ADMIN.adminId}`);
+  }
+
+  if (ENABLE_DEMO_ACCOUNTS) {
+    for (const s of DEMO_STUDENTS) {
+      if (!store.students.some((x) => x.sid === s.sid)) {
+        store._seq.students = (store._seq.students || 0) + 1;
+        const now = new Date().toISOString();
+        store.students.push({
+          ...s,
+          name: s.studentName,
+          id: store._seq.students,
+          _id: String(store._seq.students),
+          password: hashPassword(DEMO_STUDENT_PASSWORD),
+          stats: { streak: 1, lastLogin: now },
+          createdAt: now,
+          updatedAt: now,
+        });
+        changed = true;
+      }
+    }
+
+    for (const f of DEMO_FACULTY_AND_MANAGERS) {
+      if (!store.faculty.some((x) => x.facultyId === f.facultyId)) {
+        store._seq.faculty = (store._seq.faculty || 0) + 1;
+        const now = new Date().toISOString();
+        store.faculty.push({
+          ...f,
+          name: f.facultyName,
+          id: store._seq.faculty,
+          _id: String(store._seq.faculty),
+          password: hashPassword(DEMO_FACULTY_PASSWORD),
+          assignments: [],
+          createdAt: now,
+          updatedAt: now,
+        });
+        changed = true;
+      }
+    }
+  }
+
+  if (changed) {
+    saveStore();
+    console.log(`[DB] Seeded dashboard accounts (admins=${store.admins.length}, students=${store.students.length}, faculty/managers=${store.faculty.length})`);
+  }
+}
+
+async function ensureMysqlSeed() {
+  const [rows] = await mysqlPool.query('SELECT COUNT(*) AS cnt FROM admins');
+  if (Number(rows[0]?.cnt || 0) === 0) {
+    await mysqlPool.query(
+      'INSERT INTO admins (adminId, email, password, name, role, isAdmin) VALUES (?, ?, ?, ?, ?, 1)',
+      [SEED_ADMIN.adminId, SEED_ADMIN.email, hashPassword(SEED_ADMIN.password), SEED_ADMIN.name, 'admin']
+    );
+  }
+  if (ENABLE_DEMO_ACCOUNTS) {
+    for (const s of DEMO_STUDENTS) {
+      const [exists] = await mysqlPool.query('SELECT id FROM students WHERE sid = ? LIMIT 1', [s.sid]);
+      if (exists.length === 0) {
+        await mysqlPool.query(
+          'INSERT INTO students (sid, studentName, email, password, branch, year, section, avatar, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [s.sid, s.studentName, s.email, hashPassword(DEMO_STUDENT_PASSWORD), s.branch, s.year, s.section, s.avatar, 'student']
+        );
+      }
+    }
+    for (const f of DEMO_FACULTY_AND_MANAGERS) {
+      const [exists] = await mysqlPool.query('SELECT id FROM faculty WHERE facultyId = ? LIMIT 1', [f.facultyId]);
+      if (exists.length === 0) {
+        await mysqlPool.query(
+          'INSERT INTO faculty (facultyId, facultyName, name, email, password, branch, department, designation, role, isAchievementManager, assignments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [f.facultyId, f.facultyName, f.facultyName, f.email, hashPassword(DEMO_FACULTY_PASSWORD), f.branch, f.department, f.designation, f.role, f.isAchievementManager ? 1 : 0, '[]']
+        );
+      }
+    }
   }
 }
 
@@ -198,13 +304,7 @@ async function initDatabase() {
       await mysqlPool.query('SELECT 1');
       activeDriver = 'mysql';
       console.log(`[DB] Connected to MySQL (${process.env.DB_HOST}/${process.env.DB_NAME || 'vu_universe360'})`);
-      const [rows] = await mysqlPool.query('SELECT COUNT(*) AS cnt FROM admins');
-      if (Number(rows[0]?.cnt || 0) === 0) {
-        await mysqlPool.query(
-          'INSERT INTO admins (adminId, email, password, name, role, isAdmin) VALUES (?, ?, ?, ?, ?, 1)',
-          [SEED_ADMIN.adminId, SEED_ADMIN.email, hashPassword(SEED_ADMIN.password), SEED_ADMIN.name, 'admin']
-        );
-      }
+      await ensureMysqlSeed();
       return;
     } catch (err) {
       console.warn(`[DB] MySQL unavailable (${err.message}); using fresh local database.`);
