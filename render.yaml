@@ -1,18 +1,23 @@
 services:
   - type: web
     name: vu-universe-backend
-    runtime: node
-    rootDir: backend-nest
-    buildCommand: npm install --legacy-peer-deps && node download-mongo.js && npx nest build
-    startCommand: NODE_ENV=production USE_MEMORY_DB=false node dist/src/main.js
+    runtime: docker
+    rootDir: php-api
+    dockerfilePath: ./Dockerfile
     envVars:
-      - key: MONGO_URI
-        value: mongodb+srv://bobbyteja4_db_user:VuUniverse360SecurePass2026!@cluster0.im2uv.mongodb.net/fbn_xai_system?appName=Cluster0
-      - key: JWT_SECRET
-        value: vu-universe360-secure-jwt-secret-key-2026
-      - key: NODE_ENV
+      - key: APP_ENV
         value: production
-      - key: PORT
-        value: "10000"
-      - key: USE_MEMORY_DB
+      - key: APP_DEBUG
         value: "false"
+      - key: DB_DRIVER
+        value: sqlite
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_ID
+        value: admin
+      - key: ADMIN_EMAIL
+        value: admin@vignan.ac.in
+      - key: ADMIN_NAME
+        value: System Administrator
+      - key: CORS_ORIGINS
+        value: https://vu-universe-360.vercel.app

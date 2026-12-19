@@ -56,3 +56,8 @@ cdk.out/
 *.tmp
 temp/
 .vercel
+
+# PHP runtime database
+php-api/storage/*.sqlite
+php-api/storage/*.sqlite-*
+php-api/.env

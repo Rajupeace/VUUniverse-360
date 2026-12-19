@@ -1,17 +1,17 @@
 const getDiscoveryUrl = () => {
+    // Priority 1: Explicit environment variable (supports custom PHP/MySQL API URL in production & dev)
+    if (process.env.REACT_APP_API_URL) {
+        return process.env.REACT_APP_API_URL;
+    }
+
     if (typeof window !== 'undefined' && window.location) {
         const { hostname } = window.location;
-        // If we are NOT on localhost, use the default Render production backend
+        // Fallback for deployed site when REACT_APP_API_URL is not provided
         if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1' && hostname !== '') {
             return 'https://vu-universe-backend.onrender.com';
         }
     }
 
-    // Priority 2: Environment variable set during build/hosting (Vercel)
-    if (process.env.REACT_APP_API_URL) {
-        return process.env.REACT_APP_API_URL;
-    }
-    
     return 'http://localhost:5001';
 };
 
@@ -78,7 +78,8 @@ async function parseResponse(res, path) {
     }
 
     if (!res.ok) {
-        const err = new Error(data.details || data.error || data.message || `${res.method || 'Request'} ${path} failed: ${res.status}`);
+        const message = Array.isArray(data.message) ? data.message.join(', ') : data.message;
+        const err = new Error(data.details || message || data.error || `${res.method || 'Request'} ${path} failed: ${res.status}`);
         err.status = res.status;
         err.details = data;
         throw err;

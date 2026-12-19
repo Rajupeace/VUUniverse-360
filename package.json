@@ -41,7 +41,6 @@
     "jszip": "^3.10.1",
     "lodash": "^4.17.21",
     "magic-string": "^0.30.21",
-    "mongodb": "^7.2.0",
     "mysql2": "^3.18.2",
     "picomatch": "^4.0.3",
     "process": "^0.11.10",
@@ -111,7 +110,6 @@
     "eslint": "^8.57.1",
     "eslint-config-react-app": "^7.0.1",
     "eslint-plugin-react-hooks": "^7.0.1",
-    "mongodb-memory-server": "^11.0.1",
     "webpack-manifest-plugin": "^6.0.1",
     "workbox-webpack-plugin": "^7.4.0"
   }

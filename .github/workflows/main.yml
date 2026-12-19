@@ -10,42 +10,48 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
-
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
 
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
       with:
-        node-version: ${{ matrix.node-version }}
+        php-version: '8.2'
+        extensions: pdo, pdo_mysql, pdo_sqlite
+
+    - name: Lint PHP API
+      run: |
+        find php-api -name '*.php' -exec php -l {} +
+
+    - name: Smoke Test PHP API (SQLite fresh DB + admin login)
+      env:
+        JWT_SECRET: ci-test-secret-change-in-production
+        DB_DRIVER: sqlite
+        SQLITE_PATH: /tmp/vu_test.sqlite
+        ADMIN_ID: admin
+        ADMIN_PASSWORD: CiTestPassword123!
+      run: |
+        php -S 127.0.0.1:5001 -t php-api php-api/router.php &
+        SERVER_PID=$!
+        sleep 2
+        curl -sf http://127.0.0.1:5001/api/test | grep -q "backend works!"
+        curl -sf http://127.0.0.1:5001/api/system/health | grep -q "connected"
+        curl -sf -X POST http://127.0.0.1:5001/api/login \
+          -H "Content-Type: application/json" \
+          -d '{"identifier":"admin","password":"CiTestPassword123!"}' | grep -q '"success":true'
+        kill $SERVER_PID
+
+    - name: Use Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
         cache: 'npm'
 
     - name: Install Frontend Dependencies
       run: npm install --legacy-peer-deps
 
-    - name: Install Backend Dependencies
-      run: |
-        cd backend-nest
-        npm install --legacy-peer-deps
-
-    - name: Build Backend
-      run: |
-        cd backend-nest
-        npm run build --if-present
-
     - name: Build Frontend
-      run: |
-        npm run build --if-present
+      run: npm run build
       env:
         CI: false
-        REACT_APP_API_URL: http://localhost:5001
-
-    - name: Start Services (Integration Check)
-      run: |
-        # This is a smoke test to ensure things start
-        nohup node run-all.js &
-        sleep 20
-        curl -f http://localhost:5001/api/students/overview/demo || true
+        REACT_APP_API_URL: https://vu-universe-backend.onrender.com

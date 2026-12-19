@@ -352,6 +352,7 @@ const LoginRegister = ({
                                     placeholder={roleName === 'admin' ? 'Admin ID' : roleName === 'faculty' ? 'Faculty ID / Email' : 'Student ID / Email'}
                                     value={formData.email}
                                     onChange={handleInputChange}
+                                    autoComplete="username"
                                     required
                                 />
                             </div>
@@ -363,6 +364,7 @@ const LoginRegister = ({
                                     placeholder="Secure Password"
                                     value={formData.password}
                                     onChange={handleInputChange}
+                                    autoComplete="current-password"
                                     required
                                 />
                                 <div className="pwd-toggle" onClick={() => setShowPassword(!showPassword)}>
